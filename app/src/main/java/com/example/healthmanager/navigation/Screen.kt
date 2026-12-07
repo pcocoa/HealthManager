@@ -6,6 +6,7 @@ import androidx.compose.material.icons.filled.PieChart
 import androidx.compose.material.icons.filled.MedicalServices
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.ui.graphics.vector.ImageVector
+import java.net.URLEncoder
 
 sealed class Screen(val route: String, val label: String, val icon: ImageVector) {
     object Records : Screen("records", "病历", Icons.Filled.Favorite)
@@ -25,5 +26,6 @@ object Routes {
 
     const val RECORD_ADD = "record_add"
     const val INDICATOR_ADD = "indicator_add/{indicatorName}"
-    fun indicatorAdd(name: String) = "indicator_add/$name"
+    fun indicatorAdd(name: String) =
+        "indicator_add/${runCatching { URLEncoder.encode(name, "UTF-8") }.getOrDefault(name)}"
 }
