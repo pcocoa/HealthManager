@@ -7,10 +7,8 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
-import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
-import androidx.navigation.compose.navArgument
 import androidx.navigation.compose.rememberNavController
 import com.example.healthmanager.ui.HealthViewModel
 import com.example.healthmanager.ui.components.AppBottomBar
@@ -21,14 +19,12 @@ import com.example.healthmanager.ui.screens.RecordAddScreen
 import com.example.healthmanager.ui.screens.RecordDetailScreen
 import com.example.healthmanager.ui.screens.RecordsScreen
 import com.example.healthmanager.ui.screens.SelfCheckScreen
+import java.net.URLDecoder
 
 @Composable
 fun AppNavHost() {
     val navController: NavHostController = rememberNavController()
     val viewModel: HealthViewModel = viewModel()
-
-    val recordIdArg = navArgument("recordId") { type = NavType.LongType }
-    val indicatorNameArg = navArgument("indicatorName") { type = NavType.StringType }
 
     Scaffold(
         bottomBar = { AppBottomBar(navController = navController) }
@@ -54,11 +50,10 @@ fun AppNavHost() {
             composable(Screen.SelfCheck.route) { SelfCheckScreen() }
             composable(Screen.Profile.route) { ProfileScreen() }
 
-            composable(
-                route = Routes.RECORD_DETAIL,
-                arguments = listOf(recordIdArg)
-            ) { backStackEntry ->
-                val recordId = backStackEntry.arguments?.getLong("recordId") ?: -1L
+            composable(Routes.RECORD_DETAIL) { backStackEntry ->
+                val recordId = backStackEntry.arguments
+                    ?.getString("recordId")
+                    ?.toLongOrNull() ?: -1L
                 val records by viewModel.records.collectAsState()
                 val record = records.find { it.id == recordId }
                 if (record != null) {
@@ -77,11 +72,9 @@ fun AppNavHost() {
                 )
             }
 
-            composable(
-                route = Routes.INDICATOR_ADD,
-                arguments = listOf(indicatorNameArg)
-            ) { backStackEntry ->
-                val name = backStackEntry.arguments?.getString("indicatorName") ?: ""
+            composable(Routes.INDICATOR_ADD) { backStackEntry ->
+                val rawName = backStackEntry.arguments?.getString("indicatorName") ?: ""
+                val name = runCatching { URLDecoder.decode(rawName, "UTF-8") }.getOrDefault(rawName)
                 IndicatorAddScreen(
                     indicatorName = name,
                     viewModel = viewModel,
