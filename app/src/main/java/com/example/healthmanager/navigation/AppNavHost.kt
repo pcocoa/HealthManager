@@ -27,6 +27,9 @@ fun AppNavHost() {
     val navController: NavHostController = rememberNavController()
     val viewModel: HealthViewModel = viewModel()
 
+    val recordIdArg = navArgument("recordId") { type = NavType.LongType }
+    val indicatorNameArg = navArgument("indicatorName") { type = NavType.StringType }
+
     Scaffold(
         bottomBar = { AppBottomBar(navController = navController) }
     ) { innerPadding ->
@@ -53,7 +56,7 @@ fun AppNavHost() {
 
             composable(
                 route = Routes.RECORD_DETAIL,
-                arguments = listOf(navArgument("recordId") { type = NavType.LongType })
+                arguments = listOf(recordIdArg)
             ) { backStackEntry ->
                 val recordId = backStackEntry.arguments?.getLong("recordId") ?: -1L
                 val records by viewModel.records.collectAsState()
@@ -76,7 +79,7 @@ fun AppNavHost() {
 
             composable(
                 route = Routes.INDICATOR_ADD,
-                arguments = listOf(navArgument("indicatorName") { type = NavType.StringType })
+                arguments = listOf(indicatorNameArg)
             ) { backStackEntry ->
                 val name = backStackEntry.arguments?.getString("indicatorName") ?: ""
                 IndicatorAddScreen(
